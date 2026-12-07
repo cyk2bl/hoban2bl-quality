@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>2BL 품질점검 공용부분 기록장</title>
+<style>
+:root{--bg:#0c1411;--surface:#121d18;--sub:#18261f;--border:#2a3b33;--text:#e7efe9;--muted:#9fb1a7;--primary:#4cc796;--pweak:#173328;--band:#0e3a2b;--tape:#e2b93a;--tink:#2a1f00;--ok:#4cc796;--okw:#163126;--bad:#ff7a6e;--badw:#3a1a17;--na:#a3b0a9;--naw:#22302a;--warnbg:#33290a;--warnbd:#8a6d12;--warn:#ffd970;--blue:#6aa8ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:var(--text)}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-left))}
+header{background:var(--band);padding:18px 0 14px}
+h1{margin:0;font-size:clamp(23px,5vw,32px);letter-spacing:-.02em;line-height:1.15}
+.sub{margin:6px 0 0;color:#a9d4c0;font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stat{padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.08);font-size:14px}
+.stat b{font-size:18px;margin-right:4px;font-variant-numeric:tabular-nums}
+.stat.bad b{color:var(--bad)}.stat.tape{background:var(--tape);color:var(--tink);font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--border)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:0 0 auto;min-height:48px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font-weight:700;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--text);border-bottom-color:var(--primary)}
+main{padding:16px 0 90px}
+section[hidden]{display:none}
+h2{font-size:20px;margin:22px 0 10px}
+h3{font-size:17px;margin:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+.muted{color:var(--muted);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+select,input[type=text],input[type=date],textarea{background:var(--sub);border:1px solid var(--border);border-radius:8px;min-height:44px;padding:8px 10px;width:100%}
+textarea{min-height:64px;resize:vertical}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border:1px solid var(--border);border-radius:8px;background:var(--sub);cursor:pointer;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--primary)}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--sub);cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#06140e}
+.btn.dan{border-color:#6b2a25;color:var(--bad)}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.warn{background:var(--warnbg);border:1px solid var(--warnbd);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0;position:sticky;top:49px;background:var(--bg);z-index:5;scrollbar-width:thin}
+.chip{flex:0 0 auto;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--sub);cursor:pointer;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--primary);color:#06140e;border-color:var(--primary);font-weight:700}
+.chip .n{margin-left:4px;color:var(--bad);font-weight:700}
+.chip.on .n{color:#7a0f05}
+.chip.star{border-color:var(--tape)}
+.zone{scroll-margin-top:104px;border-left:6px solid var(--primary)}
+.zone.alt{border-left-color:var(--blue);background:#111a26}
+.zone.star{border-left-color:var(--tape)}
+.zone>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.zone>summary::-webkit-details-marker{display:none}
+.zone>summary h3{color:#7fe0b6}.zone.alt>summary h3{color:#a8cbff}.zone.star>summary h3{color:var(--warn)}
+.zone[open]>summary{position:sticky;top:103px;z-index:3;background:var(--surface);margin:-14px -14px 0 -14px;padding:10px 14px;border-radius:12px 12px 0 0;border-bottom:1px solid var(--border)}
+.zone.alt[open]>summary{background:#111a26}
+.prog{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:4px;border-radius:2px;background:var(--naw);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary)}
+.item{border-top:1px solid var(--border);padding:12px 0}
+.item:first-of-type{border-top:0}
+.ititle{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700}
+.badge{font-size:12px;font-weight:600;padding:1px 7px;border-radius:6px;background:var(--naw);color:var(--muted)}
+.badge.b1{background:#3a2c08;color:var(--warn)}
+.badge.b1.mi{background:var(--badw);color:var(--bad)}
+.badge.oth{background:#162538;color:#a8cbff}
+.badge.our{background:var(--tape);color:var(--tink)}
+.how{margin:6px 0 2px;font-size:14px}
+.say{font-size:14px;color:var(--muted)}
+.say b{color:var(--text);font-weight:600}
+.note{font-size:13px;color:#f5c76b;margin-top:2px}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;max-width:440px}
+.st button{min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--sub);cursor:pointer;font-weight:700;color:var(--muted)}
+.st button.on[data-v=ok]{background:var(--okw);color:var(--ok);border-color:var(--ok)}
+.st button.on[data-v=bad]{background:var(--badw);color:var(--bad);border-color:var(--bad)}
+.st button.on[data-v=na]{background:var(--naw);color:var(--text)}
+.find{margin-top:8px;padding:10px;border-radius:10px;background:var(--badw);border:1px solid #5a2620;display:grid;gap:8px}
+.find.done{background:#14261e;border-color:#2d5a45}
+.find .lab{font-size:13px;color:var(--muted);margin-bottom:-4px}
+.find .num{font-weight:800;color:var(--warn)}
+.qk{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.qk button{flex:0 0 auto;min-height:32px;padding:0 9px;border-radius:999px;border:1px solid var(--border);background:var(--sub);font-size:13px;cursor:pointer}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.thumb{position:relative;width:78px;height:78px;border-radius:6px;overflow:hidden;border:1px solid var(--border);background:#000;padding:0;cursor:zoom-in}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.addp{width:78px;height:78px;border-radius:6px;border:1px dashed var(--border);background:var(--sub);cursor:pointer;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.addp b{font-size:22px;line-height:1}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.seg button{min-height:40px;border-radius:8px;border:1px solid var(--border);background:var(--sub);cursor:pointer;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--primary);color:#06140e;border-color:var(--primary)}
+.seg button.on[data-v=미반영]{background:var(--bad);border-color:var(--bad)}
+.seg button.on[data-v=부분반영]{background:var(--tape);border-color:var(--tape);color:var(--tink)}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+dialog{width:min(900px,96vw);max-width:96vw;max-height:94vh;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:14px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog img{max-width:100%;max-height:70vh;display:block;margin:0 auto}
+#annCv{max-width:100%;max-height:68vh;display:block;margin:0 auto;touch-action:none;cursor:crosshair}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--border);padding:7px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td.c{text-align:center;white-space:nowrap}
+.r-반영{color:var(--ok)}.r-부분반영{color:var(--warn)}.r-미반영{color:var(--bad)}
+iframe#pv{width:100%;height:70vh;border:1px solid var(--border);border-radius:10px;background:#fff}
+ul.t{margin:6px 0;padding-left:20px}ul.t li{margin:3px 0}
+footer{color:var(--muted);font-size:13px;padding:24px 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:10px;z-index:50;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>2BL 품질점검 공용부분 기록장</h1>
+  <p class="sub">12월 17일 천안시 공동주택 품질점검 · 공용부분 지적을 사진과 함께 남기고, 나중에 1BL과 같은 '지적사항 및 조치 결과' 자료로 뽑기</p>
+  <div class="stats" id="stats"></div>
+</div></header>
+<nav class="tabs"><div class="wrap" role="tablist">
+  <button class="tab on" data-tab="prep">① 준비</button>
+  <button class="tab" data-tab="check">② 공용 점검</button>
+  <button class="tab" data-tab="list">③ 지적 목록·조치</button>
+  <button class="tab" data-tab="out">④ 자료 만들기</button>
+  <button class="tab" data-tab="ref">⑤ 1BL·타 시 사례</button>
+</div></nav>
+<main class="wrap">
+  <section id="tab-prep"></section>
+  <section id="tab-check" hidden></section>
+  <section id="tab-list" hidden></section>
+  <section id="tab-out" hidden></section>
+  <section id="tab-ref" hidden></section>
+</main>
+<footer class="wrap">입주예정자 기록용 비공식 도구 · 기록과 사진은 이 기기 브라우저에만 저장되고 어디로도 전송되지 않습니다 · 기기를 바꾸거나 여럿이 합칠 때는 ④의 '백업'을 쓰세요</footer>
+<dialog id="dlg"><div id="dlgBody"></div><div class="row" id="dlgBtns" style="justify-content:flex-end;margin-top:12px"></div></dialog>
+<dialog id="ann"><p class="muted" style="margin:0 0 8px">손가락으로 문제 부위에 동그라미를 그리세요.</p><canvas id="annCv"></canvas>
+  <div class="row" style="justify-content:space-between;margin-top:10px"><div class="row"><button class="btn sm" id="annUndo">↶ 되돌리기</button><button class="btn sm" id="annClear">모두 지우기</button></div><div class="row"><button class="btn" id="annCancel">취소</button><button class="btn pri" id="annSave">저장</button></div></div></dialog>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fAlb" accept="image/*" multiple hidden>
+<input type="file" id="fBak" accept=".json,application/json" hidden>
+<script src="data.js"></script>
+<script>
+{
+const Q = window.QDB, KEY = "2bl-quality-v1";
+const ZN = Object.fromEntries(Q.ZONES.map(([k, n, d]) => [k, { k, n, d }]));
+const ZORD = Q.ZONES.map(z => z[0]);
+const IT = Object.fromEntries(Q.ITEMS.map(it => [it.id, it]));
+const FIELDS = ["건축", "구조", "토목", "조경", "기계", "전기", "소방", "통신", "승강기", "안전"];
+const RES = ["반영", "부분반영", "미반영", ""];
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else if (k === "value") el.value = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function toast(t) { const d = h("div", { class: "toast" }, t); document.body.append(d); setTimeout(() => d.remove(), 2200); }
+
+// ── 상태
+const DEF = { site: "천안일봉 2BL", title: "천안시 공동주택 품질점검 지적사항 및 조치 결과", date: "2026-12-17", who: "", dongs: "201,202,203,204,205,206,207,208,209,210,211,212,213,214", stamp: true, checks: {}, finds: [], rep: { after: true, zone: true, summary: true } };
+const S = Object.assign(structuredClone(DEF), JSON.parse(localStorage.getItem(KEY) || "{}"));
+S.rep = Object.assign({}, DEF.rep, S.rep);
+const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); renderStats(); };
+
+// ── 사진(IndexedDB)
+const idb = new Promise((res, rej) => { const r = indexedDB.open("2bl-quality-photos", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const pPut = (id, v) => idb.then(db => new Promise((res, rej) => { const t = db.transaction("p", "readwrite"); t.objectStore("p").put(v, id); t.oncomplete = res; t.onerror = () => rej(t.error); }));
+const pGet = id => idb.then(db => new Promise(res => { const r = db.transaction("p").objectStore("p").get(id); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }));
+const pDel = id => idb.then(db => new Promise(res => { const t = db.transaction("p", "readwrite"); t.objectStore("p").delete(id); t.oncomplete = res; t.onerror = res; }));
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("이미지를 읽지 못했습니다")); i.src = src; });
+async function shrink(file, label) { // 긴 변 1600px JPEG + (선택) 아래쪽에 날짜·위치 글씨
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImg(url), s = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0, c.width, c.height);
+    if (S.stamp && label) {
+      const fs = Math.max(16, Math.round(c.width / 38)); g.font = `600 ${fs}px "Malgun Gothic","Apple SD Gothic Neo",sans-serif`;
+      const w = g.measureText(label).width + fs; g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(0, c.height - fs * 1.7, w, fs * 1.7);
+      g.fillStyle = "#ffe37a"; g.textBaseline = "middle"; g.fillText(label, fs / 2, c.height - fs * .85);
+    }
+    return c.toDataURL("image/jpeg", .82);
+  } finally { URL.revokeObjectURL(url); }
+}
+let pickCb = null;
+function pick(cam, cb) { pickCb = cb; const el = cam ? $("#fCam") : $("#fAlb"); el.value = ""; el.click(); }
+for (const id of ["#fCam", "#fAlb"]) $(id).addEventListener("change", async e => { const fs = [...e.target.files]; if (pickCb && fs.length) await pickCb(fs); });
+
+// ── 지적(find) 모델
+const nowStr = () => { const d = new Date(); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+function newFind(z, item) { const it = item && IT[item]; const f = { id: uid("f"), item: item || null, z, f: it ? it.f : "건축", loc: "", text: it ? it.w : "", act: "", res: "", before: [], after: [], ts: Date.now() }; S.finds.push(f); save(); return f; }
+const findsOf = item => S.finds.filter(f => f.item === item);
+const numOf = f => S.finds.indexOf(f) + 1;
+async function delFind(f) { for (const p of [...f.before, ...f.after]) await pDel(p); S.finds.splice(S.finds.indexOf(f), 1); save(); }
+function zoneSort() { S.finds.sort((a, b) => ZORD.indexOf(a.z) - ZORD.indexOf(b.z) || a.ts - b.ts); save(); }
+
+// ── 통계
+function renderStats() {
+  const done = Q.ITEMS.filter(it => S.checks[it.id]).length;
+  const nP = S.finds.reduce((a, f) => a + f.before.length + f.after.length, 0);
+  const acted = S.finds.filter(f => f.res).length;
+  const [y, m, d] = S.date.split("-").map(Number), dd = Math.ceil((new Date(y, m - 1, d) - new Date(new Date().toDateString())) / 864e5);
+  $("#stats").replaceChildren(
+    h("span", { class: "stat tape" }, dd > 0 ? `품질점검 D-${dd}` : dd === 0 ? "오늘 품질점검" : "품질점검 끝 · 조치 확인 중"),
+    h("span", { class: "stat" }, h("b", {}, done), `/ ${Q.ITEMS.length} 확인`),
+    h("span", { class: "stat bad" }, h("b", {}, S.finds.length), "지적"),
+    h("span", { class: "stat" }, h("b", {}, nP), "사진"),
+    h("span", { class: "stat" }, h("b", {}, acted), "조치 확인"));
+}
+
+// ── 사진 썸네일·보기·표시
+async function thumbsRow(f, key, label) {
+  const row = h("div", { class: "thumbs" });
+  const draw = async () => {
+    const kids = [];
+    for (const pid of f[key]) {
+      const src = await pGet(pid); if (!src) continue;
+      kids.push(h("button", { class: "thumb", title: "크게 보기", onclick: () => viewPhoto(f, key, pid, draw) }, h("img", { src, alt: label })));
+    }
+    const add = async files => {
+      for (const file of files) {
+        try { const id = uid("p"); await pPut(id, await shrink(file, `${S.date.replaceAll("-", ".")} ${S.site} · ${ZN[f.z].n}${f.loc ? " " + f.loc : ""}`)); f[key].push(id); }
+        catch (e) { alert(e.message); }
+      }
+      save(); draw(); renderStatsLight();
+    };
+    kids.push(h("button", { class: "addp", onclick: () => pick(true, add) }, h("b", {}, "📷"), "촬영"),
+      h("button", { class: "addp", onclick: () => pick(false, add) }, h("b", {}, "🖼"), "앨범"));
+    row.replaceChildren(...kids);
+  };
+  await draw();
+  return row;
+}
+const renderStatsLight = () => renderStats();
+async function viewPhoto(f, key, pid, redraw) {
+  const src = await pGet(pid);
+  $("#dlgBody").replaceChildren(h("img", { src, alt: "사진" }));
+  $("#dlgBtns").replaceChildren(
+    h("button", { class: "btn dan", onclick: async () => { if (!confirm("이 사진을 지울까요?")) return; await pDel(pid); f[key] = f[key].filter(x => x !== pid); save(); $("#dlg").close(); redraw(); } }, "🗑 삭제"),
+    h("button", { class: "btn", onclick: () => { $("#dlg").close(); annotate(pid, redraw); } }, "⭕ 표시하기"),
+    h("button", { class: "btn pri", onclick: () => $("#dlg").close() }, "닫기"));
+  $("#dlg").showModal();
+}
+// 동그라미 표시(빨간 펜)
+async function annotate(pid, redraw) {
+  const img = await loadImg(await pGet(pid)), cv = $("#annCv"), g = cv.getContext("2d");
+  cv.width = img.width; cv.height = img.height;
+  const strokes = []; let cur = null; const lw = Math.max(5, Math.round(img.width / 110));
+  const paint = () => { g.drawImage(img, 0, 0); g.strokeStyle = "#ff2a1a"; g.lineWidth = lw; g.lineCap = g.lineJoin = "round"; for (const s of strokes) { g.beginPath(); s.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (s.length === 1) g.lineTo(s[0][0] + .1, s[0][1]); g.stroke(); } };
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); cur = [pt(e)]; strokes.push(cur); paint(); };
+  cv.onpointermove = e => { if (!cur) return; cur.push(pt(e)); paint(); };
+  cv.onpointerup = cv.onpointercancel = () => { cur = null; };
+  $("#annUndo").onclick = () => { strokes.pop(); paint(); };
+  $("#annClear").onclick = () => { strokes.length = 0; paint(); };
+  $("#annCancel").onclick = () => $("#ann").close();
+  $("#annSave").onclick = async () => { if (strokes.length) { await pPut(pid, cv.toDataURL("image/jpeg", .85)); redraw(); toast("표시를 저장했습니다"); } $("#ann").close(); };
+  paint(); $("#ann").showModal();
+}
+
+// ── 지적 편집 카드
+function dongList() { return S.dongs.split(/[,\s]+/).map(s => s.trim()).filter(Boolean); }
+const LOCQ = ["B1", "B2", "지상", "옥상", "옥탑", "램프", "코어", "1층", "출입구"];
+function findCard(f, full, onDel) {
+  const box = h("div", { class: "find" + (f.res ? " done" : "") });
+  const loc = h("input", { type: "text", value: f.loc, placeholder: "예: 205동 B2 코어 앞 기둥", oninput: e => { f.loc = e.target.value; save(); } });
+  const addLoc = w => { f.loc = (f.loc ? f.loc.trim() + " " : "") + w; loc.value = f.loc; save(); };
+  const head = h("div", { class: "row", style: "justify-content:space-between" },
+    h("span", {}, h("span", { class: "num" }, `지적 ${numOf(f)}번`), " ", h("span", { class: "badge" }, ZN[f.z].n), " ", h("span", { class: "badge" }, f.f)),
+    h("button", { class: "btn sm dan", onclick: async () => { if (!confirm(`지적 ${numOf(f)}번과 사진을 지울까요?`)) return; await delFind(f); onDel && onDel(); } }, "삭제"));
+  const parts = [head,
+    h("div", { class: "lab" }, "위치"), loc,
+    h("div", { class: "qk" }, ...dongList().map(d => h("button", { onclick: () => addLoc(d + "동") }, d)), ...LOCQ.map(w => h("button", { onclick: () => addLoc(w) }, w))),
+    h("div", { class: "lab" }, "지적사항 (자료에 그대로 들어가는 문장)"),
+    h("textarea", { oninput: e => { f.text = e.target.value; save(); } }, f.text),
+    h("div", { class: "lab" }, "조치 전 사진 (지적 당시)")];
+  const tb = h("div", {}); thumbsRow(f, "before", "조치 전").then(r => tb.append(r)); parts.push(tb);
+  if (full) {
+    const fsel = h("select", { onchange: e => { f.f = e.target.value; save(); } }, ...FIELDS.map(x => h("option", { value: x, selected: x === f.f }, x)));
+    const zsel = h("select", { onchange: e => { f.z = e.target.value; save(); } }, ...Q.ZONES.map(([k, n]) => h("option", { value: k, selected: k === f.z }, n)));
+    const seg = h("div", { class: "seg" });
+    const drawSeg = () => seg.replaceChildren(...RES.map(v => h("button", { "data-v": v, class: f.res === v ? "on" : "", onclick: () => { f.res = v; save(); drawSeg(); box.classList.toggle("done", !!f.res); } }, v || "미정")));
+    drawSeg();
+    const ta = h("div", {}); thumbsRow(f, "after", "조치 후").then(r => ta.append(r));
+    parts.push(h("div", { class: "grid2" }, h("label", { class: "f" }, "구역", zsel), h("label", { class: "f" }, "분야", fsel)),
+      h("div", { class: "lab" }, "조치결과 (시공사 답변·현장 확인)"),
+      h("textarea", { placeholder: "예: 균열보수 실시 / 품질인증서 부착 完", oninput: e => { f.act = e.target.value; save(); } }, f.act),
+      h("div", { class: "lab" }, "반영 여부"), seg,
+      h("div", { class: "lab" }, "조치 후 사진"), ta);
+  }
+  box.replaceChildren(...parts);
+  return box;
+}
+
+// ── 탭
+function showTab(t) {
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  document.querySelectorAll("main>section").forEach(s => s.hidden = s.id !== "tab-" + t);
+  ({ prep: renderPrep, check: renderCheck, list: renderList, out: renderOut, ref: renderRef })[t]();
+  localStorage.setItem(KEY + "-tab", t);
+}
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { showTab(b.dataset.tab); scrollTo(0, 0); }));
+
+// ① 준비
+function renderPrep() {
+  const inp = (k, lab, type = "text", ph = "") => h("label", { class: "f" }, lab, h("input", { type, value: S[k], placeholder: ph, oninput: e => { S[k] = e.target.value; save(); } }));
+  const bl = Q.BL1, cnt = r => bl.filter(x => x[3] === r).length;
+  $("#tab-prep").replaceChildren(
+    h("div", { class: "card" }, h("h3", {}, "12/17 품질점검이 뭔가요"),
+      h("ul", { class: "t" },
+        h("li", {}, "천안시 ", h("b", {}, "공동주택 품질점검단"), "이 사전점검(12/12~14) 뒤, 사용검사 신청 전에 단지 품질을 점검합니다(주택법 제48조의3)."),
+        h("li", {}, "점검 대상은 주차장·조경·옥상·계단실·커뮤니티 같은 ", h("b", {}, "공용부분"), "과 일부 표본세대입니다. 이 앱은 공용부분만 다룹니다."),
+        h("li", {}, "점검단 지적은 천안시가 시공사에 보수·보강을 명하고, 시공사는 조치결과를 보고해야 합니다. 입주예정자가 요구하면 점검결과를 공개해야 합니다."),
+        h("li", {}, "1BL은 31건이 지적돼 '지적사항 및 조치 결과' 자료로 정리됐습니다. 이 앱의 ④에서 같은 모양으로 뽑을 수 있습니다."))),
+    h("div", { class: "card" }, h("h3", {}, "쓰는 순서"),
+      h("ol", { class: "t" },
+        h("li", {}, h("b", {}, "② 공용 점검"), "에서 구역별 항목을 보며 ✅이상없음 / ⚠️지적 / – 해당없음을 누릅니다. 지적을 누르면 문장이 미리 채워진 기록칸이 열리니, 위치를 적고 📷 사진을 찍으세요."),
+        h("li", {}, "사진을 누르면 ", h("b", {}, "⭕ 표시하기"), "로 문제 부위에 빨간 동그라미를 그릴 수 있습니다."),
+        h("li", {}, "점검 뒤 시공사 답변이 오면 ", h("b", {}, "③"), "에서 조치결과·반영 여부·조치 후 사진을 채웁니다."),
+        h("li", {}, h("b", {}, "④"), "에서 인쇄(PDF), 보고서 파일, 사진 묶음(ZIP)·엑셀로 뽑습니다."))),
+    h("div", { class: "card" }, h("h3", {}, "기본 정보"),
+      h("div", { class: "grid2", style: "margin-top:10px" }, inp("site", "현장명"), inp("date", "점검일", "date"), inp("who", "작성자(선택)", "text", "예: 입예협 시설분과")),
+      h("label", { class: "f", style: "margin-top:10px" }, "동 번호 (위치 입력 버튼에 쓰임, 쉼표로 구분)", h("input", { type: "text", value: S.dongs, oninput: e => { S.dongs = e.target.value; save(); } })),
+      h("label", { class: "chk", style: "margin-top:10px" }, h("input", { type: "checkbox", checked: S.stamp, onchange: e => { S.stamp = e.target.checked; save(); } }), "새로 찍는 사진 아래에 날짜·현장·구역 글씨 넣기")),
+    h("div", { class: "card" }, h("h3", {}, "추천 동선"),
+      h("p", { class: "muted" }, "점검단은 분야별로 흩어져 다닙니다. 우리는 아래 순서로 따라다니며 기록하면 빠뜨림이 적습니다."),
+      h("ol", { class: "t" }, ...["전반·서류 (시작 전 질문)", "지하주차장 → 설비실(기계·전기·발전기·MDF)", "동 출입구·로비 → 계단실 → 옥상", "외벽·외부 → 단지 도로 → ⭐ 단지 경계·생울타리 (경계를 따라 한 바퀴)", "조경 → 놀이터 → 주민공동시설 → 분리수거장"].map(t => h("li", {}, t)))),
+    h("div", { class: "card" }, h("h3", {}, "챙길 것"),
+      h("ul", { class: "t" }, ...["휴대폰 충전·보조배터리 (사진이 많습니다)", "균열 폭 카드(0.3mm 확인용)·줄자 (난간 1.2m, 방화문 폭 90cm)", "손전등 (설비실·트렌치 안)", "조경도면·배치도 사진 (생울타리 수종·경계 위치 대조)", "따뜻한 옷 — 옥상·경계 한 바퀴는 바람이 셉니다"].map(t => h("li", {}, t)))),
+    h("div", { class: "card" }, h("h3", {}, "1BL 결과 한눈에"),
+      h("p", {}, `지적 31건 · 반영 ${cnt("반영")} · 부분반영 ${cnt("부분반영")} · 미반영 ${cnt("미반영")}`),
+      h("p", { class: "muted" }, "미반영 사유는 '승인도면대로 시공', '모델하우스 기준', '바닥 레벨상 불필요', '구조벽이라 불가'였습니다. 지적할 때 '도면·모델하우스와 다르다'거나 '안전 문제'라는 근거를 같이 적으면 반영될 가능성이 높습니다."),
+      h("button", { class: "btn sm", onclick: () => showTab("ref") }, "1BL 31건 전체 보기")));
+}
+
+// ② 공용 점검
+let openZ = new Set(JSON.parse(localStorage.getItem(KEY + "-open") || '["A"]'));
+function renderCheck() {
+  const sec = $("#tab-check");
+  const chips = h("div", { class: "chips" }, ...Q.ZONES.map(([k, n]) => {
+    const nb = S.finds.filter(f => f.z === k).length;
+    return h("button", { class: "chip" + (k === "B" ? " star" : ""), onclick: () => { openZ.add(k); localStorage.setItem(KEY + "-open", JSON.stringify([...openZ])); renderCheck(); requestAnimationFrame(() => document.getElementById("z-" + k).scrollIntoView({ block: "start" })); } }, (k === "B" ? "⭐ " : "") + n, nb ? h("span", { class: "n" }, nb) : null);
+  }));
+  const zones = Q.ZONES.map(([k, n, d], zi) => {
+    const items = Q.ITEMS.filter(it => it.z === k), done = items.filter(it => S.checks[it.id]).length;
+    const det = h("details", { class: "card zone" + (k === "B" ? " star" : zi % 2 ? " alt" : ""), id: "z-" + k, open: openZ.has(k) });
+    det.addEventListener("toggle", () => { det.open ? openZ.add(k) : openZ.delete(k); localStorage.setItem(KEY + "-open", JSON.stringify([...openZ])); if (det.open && !det.dataset.ok) fillZone(det, k); });
+    det.append(h("summary", {}, h("div", { style: "flex:1" }, h("h3", {}, (k === "B" ? "⭐ " : "") + n), h("div", { class: "muted" }, d), h("div", { class: "bar" }, h("i", { style: `width:${items.length ? done / items.length * 100 : 0}%` }))), h("span", { class: "prog" }, `${done}/${items.length}`)));
+    if (det.open) fillZone(det, k);
+    return det;
+  });
+  sec.replaceChildren(chips, ...zones);
+}
+function srcBadges(it) {
+  return it.s.map(s => {
+    if (s.startsWith("1BL#")) { const n = +s.slice(4), r = Q.BL1[n - 1][3]; return h("span", { class: "badge b1" + (r === "미반영" ? " mi" : ""), title: Q.BL1[n - 1][1] }, `1BL ${n}번·${r}`); }
+    if (s === "우리") return h("span", { class: "badge our" }, "⭐ 중점");
+    return h("span", { class: "badge oth" }, Q.SRC[s] || s);
+  });
+}
+function fillZone(det, k) {
+  det.dataset.ok = 1;
+  [...det.children].slice(1).forEach(c => c.remove());
+  for (const it of Q.ITEMS.filter(x => x.z === k)) det.append(itemEl(it, det, k));
+  const custom = h("div", { class: "item" }, h("div", { class: "ititle" }, "목록에 없는 지적"));
+  const list = h("div", {});
+  const drawC = () => list.replaceChildren(...S.finds.filter(f => f.z === k && !f.item).map(f => findCard(f, false, () => { drawC(); renderStats(); })));
+  drawC();
+  custom.append(list, h("button", { class: "btn sm", style: "margin-top:8px", onclick: () => { newFind(k, null); drawC(); } }, "＋ 직접 지적 추가"));
+  det.append(custom);
+}
+function itemEl(it, det, k) {
+  const el = h("div", { class: "item" });
+  const draw = () => {
+    const st = S.checks[it.id] || "";
+    const btn = (v, t) => h("button", { "data-v": v, class: st === v ? "on" : "", onclick: async () => {
+      if (st === v) { delete S.checks[it.id]; }
+      else if (v !== "bad" && findsOf(it.id).length) {
+        const fs = findsOf(it.id); if (!confirm(`이 항목에 지적 기록 ${fs.length}건(사진 포함)이 있습니다. 지울까요?`)) return;
+        for (const f of fs) await delFind(f); S.checks[it.id] = v;
+      } else S.checks[it.id] = v;
+      if (S.checks[it.id] === "bad" && !findsOf(it.id).length) newFind(k, it.id);
+      save(); draw(); updProg(det, k);
+    } }, t);
+    const kids = [
+      h("div", { class: "ititle" }, it.i, h("span", { class: "badge" }, it.f), ...srcBadges(it)),
+      h("div", { class: "how" }, "🔍 ", it.h),
+      h("div", { class: "say" }, h("b", {}, "지적 예: "), it.w),
+      it.n ? h("div", { class: "note" }, "💡 ", it.n) : null,
+      h("div", { class: "st" }, btn("ok", "✅ 이상없음"), btn("bad", "⚠️ 지적"), btn("na", "– 해당없음"))];
+    if (st === "bad") {
+      for (const f of findsOf(it.id)) kids.push(findCard(f, false, () => { if (!findsOf(it.id).length) delete S.checks[it.id]; save(); draw(); updProg(det, k); }));
+      kids.push(h("button", { class: "btn sm", style: "margin-top:8px", onclick: () => { newFind(k, it.id); draw(); } }, "＋ 같은 항목, 다른 위치 추가"));
+    }
+    el.replaceChildren(...kids);
+  };
+  draw();
+  return el;
+}
+function updProg(det, k) {
+  const items = Q.ITEMS.filter(it => it.z === k), done = items.filter(it => S.checks[it.id]).length;
+  det.querySelector(".prog").textContent = `${done}/${items.length}`;
+  det.querySelector(".bar i").style.width = `${done / items.length * 100}%`;
+}
+
+// ③ 지적 목록·조치
+let lf = "all";
+function renderList() {
+  const sec = $("#tab-list");
+  const flt = [["all", "전체"], ["todo", "조치 미입력"], ["반영", "반영"], ["부분반영", "부분반영"], ["미반영", "미반영"], ["nophoto", "사진 없음"]];
+  const pass = f => lf === "all" || (lf === "todo" ? !f.res : lf === "nophoto" ? !f.before.length : f.res === lf);
+  const list = S.finds.filter(pass);
+  sec.replaceChildren(
+    h("div", { class: "row", style: "justify-content:space-between" }, h("h2", { style: "margin:6px 0" }, `지적 ${S.finds.length}건`),
+      h("button", { class: "btn sm", onclick: () => { zoneSort(); renderList(); toast("구역 순서로 다시 번호를 매겼습니다"); } }, "구역 순서로 번호 정리")),
+    h("p", { class: "muted" }, "번호(연번)는 이 목록 순서 그대로 자료에 들어갑니다. ▲▼로 순서를 바꿀 수 있습니다. 점검 뒤 시공사 답변이 오면 조치결과·반영 여부·조치 후 사진을 채우세요."),
+    h("div", { class: "filter" }, ...flt.map(([v, t]) => h("button", { class: "chip" + (lf === v ? " on" : ""), onclick: () => { lf = v; renderList(); } }, t))),
+    ...(S.finds.length ? [] : [h("div", { class: "warn" }, "아직 지적이 없습니다. ② 공용 점검에서 ⚠️ 지적을 누르거나 '직접 지적 추가'를 쓰세요.")]),
+    ...list.map(f => {
+      const i = S.finds.indexOf(f);
+      const mv = d => { const j = i + d; if (j < 0 || j >= S.finds.length) return; [S.finds[i], S.finds[j]] = [S.finds[j], S.finds[i]]; save(); renderList(); };
+      return h("div", { class: "card" }, h("div", { class: "row", style: "justify-content:flex-end;margin-bottom:-4px" }, h("button", { class: "btn sm", onclick: () => mv(-1), "aria-label": "위로" }, "▲"), h("button", { class: "btn sm", onclick: () => mv(1), "aria-label": "아래로" }, "▼")),
+        findCard(f, true, () => renderList()));
+    }));
+}
+
+// ④ 자료 만들기
+async function photoSrcs(ids) { const out = []; for (const id of ids) { const s = await pGet(id); if (s) out.push(s); } return out; }
+function tally() { const n = S.finds.length, c = r => S.finds.filter(f => f.res === r).length; const a = c("반영"), p = c("부분반영"), m = c("미반영"); return { n, a, p, m, rate: n ? Math.round((a + p) / n * 100) : 0 }; }
+const lineText = f => (S.rep.zone ? `[${ZN[f.z].n}] ` : "") + (f.loc ? f.loc + " " : "") + f.text;
+async function buildReport() {
+  const t = tally(), after = S.rep.after;
+  const css = `@page{size:A4;margin:14mm 12mm}body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#000;margin:0;font-size:11pt}h1{text-align:center;font-size:17pt;margin:0 0 10px}h2{text-align:center;font-size:16pt;margin:0 0 10px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:5px 6px;vertical-align:middle}th{background:#eef1f5;font-weight:700}.c{text-align:center}.meta{margin:6px 0 8px;font-size:11pt}
+.sum td,.sum th{text-align:center}.pp{break-before:page;page-break-before:always}.ph td{text-align:center;width:50%}.ph img{width:100%;height:62mm;object-fit:contain;display:block;background:#fff}.ph .cap{height:16mm;font-size:10pt}.blank{height:62mm;color:#999}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cell{border:1px solid #000;break-inside:avoid}.cell .hd{border-bottom:1px solid #000;text-align:center;font-weight:700;padding:3px;background:#eef1f5}.cell img{width:100%;height:70mm;object-fit:contain;display:block}.cell .cap{border-top:1px solid #000;padding:4px;font-size:10pt;min-height:12mm}
+.foot{margin-top:6px;font-size:9pt;color:#444}`;
+  let html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(S.title)}</title><style>${css}</style></head><body>`;
+  html += `<h1>${esc(S.title)}</h1><div class="meta">현장명 : ${esc(S.site)}　·　점검일 : ${esc(S.date.replaceAll("-", ". "))}.${S.who ? "　·　작성 : " + esc(S.who) : ""}</div>`;
+  if (S.rep.summary && !after) html += `<table class="sum" style="margin-bottom:8px"><tr><th>총 지적 건수</th>${Q.ZONES.filter(([k]) => S.finds.some(f => f.z === k)).map(([k, n]) => `<th>${esc(n)}</th>`).join("")}</tr><tr><td>${t.n}</td>${Q.ZONES.filter(([k]) => S.finds.some(f => f.z === k)).map(([k]) => `<td>${S.finds.filter(f => f.z === k).length}</td>`).join("")}</tr></table>`;
+  else if (S.rep.summary) html += `<table class="sum" style="margin-bottom:8px"><tr><th rowspan="2">총 지적 건수</th><th colspan="4">조치결과</th></tr><tr><th>반영</th><th>부분반영</th><th>미반영</th><th>이행율</th></tr><tr><td>${t.n}</td><td>${t.a}</td><td>${t.p}</td><td>${t.m}</td><td>${after && t.n ? t.rate + "%" : "-"}</td></tr></table>`;
+  html += `<table><tr><th style="width:7%">연번</th><th>지적사항</th>${after ? '<th style="width:30%">조치결과</th>' : ""}<th style="width:10%">비고</th>${after ? '<th style="width:10%">반영여부</th>' : ""}</tr>`;
+  S.finds.forEach((f, i) => { html += `<tr><td class="c">${i + 1}</td><td>${esc(lineText(f))}</td>${after ? `<td>${esc(f.act)}</td>` : ""}<td class="c">${f.before.length || f.after.length ? "사진 " + (i + 1) : ""}</td>${after ? `<td class="c">${esc(f.res)}</td>` : ""}</tr>`; });
+  html += `</table>${S.rep.summary && after ? '<div class="foot">이행율 = (반영 + 부분반영) ÷ 총 지적 건수 (천안시 1BL 자료와 같은 방식)</div>' : ""}`;
+  // 사진
+  const withP = []; for (const [i, f] of S.finds.entries()) if (f.before.length || f.after.length) withP.push([i, f]);
+  if (withP.length) {
+    if (after) {
+      let rows = [];
+      for (const [i, f] of withP) {
+        const b = await photoSrcs(f.before), a = await photoSrcs(f.after), n = Math.max(b.length, a.length, 1);
+        for (let k = 0; k < n; k++) {
+          const lab = `사진 ${i + 1}번${n > 1 ? `-${k + 1}` : ""}`;
+          rows.push(`<table class="ph" style="margin-bottom:6px"><tr><td>${lab}</td><td>${lab}</td></tr><tr><td>조치전</td><td>조치후</td></tr><tr><td>${b[k] ? `<img src="${b[k]}">` : '<div class="blank"></div>'}</td><td>${a[k] ? `<img src="${a[k]}">` : '<div class="blank"></div>'}</td></tr><tr><td class="cap">${k === 0 ? esc(lineText(f)) : ""}</td><td class="cap">${k === 0 ? esc(f.act) : ""}</td></tr></table>`);
+        }
+      }
+      for (let p = 0; p < rows.length; p += 2) html += `<div class="pp"><h2>후속조치 결과 사진</h2>${rows.slice(p, p + 2).join("")}</div>`;
+    } else {
+      const cells = [];
+      for (const [i, f] of withP) { const b = await photoSrcs(f.before); b.forEach((src, k) => cells.push(`<div class="cell"><div class="hd">사진 ${i + 1}번${b.length > 1 ? `-${k + 1}` : ""}</div><img src="${src}"><div class="cap">${k === 0 ? esc(lineText(f)) : ""}</div></div>`)); }
+      for (let p = 0; p < cells.length; p += 4) html += `<div class="pp"><h2>지적사항 사진</h2><div class="grid">${cells.slice(p, p + 4).join("")}</div></div>`;
+    }
+  }
+  return html + "</body></html>";
+}
+function csv() {
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["연번", "구역", "분야", "위치", "지적사항", "조치결과", "반영여부", "조치전 사진", "조치후 사진", "점검항목"]];
+  S.finds.forEach((f, i) => rows.push([i + 1, ZN[f.z].n, f.f, f.loc, f.text, f.act, f.res, f.before.length, f.after.length, f.item ? IT[f.item].i : "직접 추가"]));
+  return "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n");
+}
+// 간단 ZIP(무압축) 만들기
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+function zipBlob(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xffff, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xffff;
+  for (const f of files) {
+    const nm = enc.encode(f.name), data = f.data, c = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true); lh.setUint16(10, dt, true); lh.setUint16(12, dd, true); lh.setUint32(14, c, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+    parts.push(lh, nm, data);
+    const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, dt, true); ch.setUint16(14, dd, true); ch.setUint32(16, c, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    cen.push(ch, nm); off += 30 + nm.length + data.length;
+  }
+  const cs = cen.reduce((a, x) => a + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, e], { type: "application/zip" });
+}
+const b64bytes = u => { const s = atob(u.split(",")[1]); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+const fname = s => s.replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 40);
+function download(blob, name) { const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); }
+async function shareOrSave(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  download(blob, name);
+}
+async function makeZip() {
+  const enc = new TextEncoder(), files = [{ name: "보고서.html", data: enc.encode(await buildReport()) }, { name: "지적목록.csv", data: enc.encode(csv()) }];
+  for (const [i, f] of S.finds.entries()) for (const [key, lab] of [["before", "조치전"], ["after", "조치후"]]) {
+    const srcs = await photoSrcs(f[key]);
+    srcs.forEach((src, k) => files.push({ name: `사진/${String(i + 1).padStart(2, "0")}_${fname(ZN[f.z].n)}_${lab}${srcs.length > 1 ? "_" + (k + 1) : ""}.jpg`, data: b64bytes(src) }));
+  }
+  return zipBlob(files);
+}
+async function backupBlob() {
+  const photos = {}; for (const f of S.finds) for (const id of [...f.before, ...f.after]) { const s = await pGet(id); if (s) photos[id] = s; }
+  return new Blob([JSON.stringify({ app: "2bl-quality", v: 1, at: new Date().toISOString(), who: S.who, checks: S.checks, finds: S.finds, photos })], { type: "application/json" });
+}
+async function importBackup(file) {
+  let d; try { d = JSON.parse(await file.text()); } catch { return alert("백업 파일을 읽지 못했습니다."); }
+  if (d.app !== "2bl-quality") return alert("이 앱의 백업 파일이 아닙니다.");
+  const have = new Set(S.finds.map(f => f.id)); let n = 0;
+  for (const f of d.finds || []) { if (have.has(f.id)) continue; for (const id of [...f.before, ...f.after]) if (d.photos[id]) await pPut(id, d.photos[id]); S.finds.push(f); n++; }
+  for (const [k, v] of Object.entries(d.checks || {})) if (!S.checks[k] || v === "bad") S.checks[k] = v;
+  save(); alert(`${n}건을 합쳤습니다${d.who ? ` (작성: ${d.who})` : ""}. 이미 있던 지적은 건너뛰었습니다.`); renderOut();
+}
+$("#fBak").addEventListener("change", e => { const f = e.target.files[0]; if (f) importBackup(f); });
+async function renderOut() {
+  const sec = $("#tab-out"), t = tally();
+  const opt = (k, lab) => h("label", { class: "chk" }, h("input", { type: "checkbox", checked: S.rep[k], onchange: e => { S.rep[k] = e.target.checked; save(); refresh(); } }), lab);
+  const pv = h("iframe", { id: "pv", title: "자료 미리보기" });
+  const refresh = async () => { pv.srcdoc = await buildReport(); };
+  const stamp = () => `${fname(S.site)}_품질점검_${new Date().toISOString().slice(0, 10)}`;
+  const busy = async (btn, fn) => { const t0 = btn.textContent; btn.disabled = true; btn.textContent = "만드는 중…"; try { await fn(); } catch (e) { alert("실패: " + e.message); } btn.disabled = false; btn.textContent = t0; };
+  sec.replaceChildren(
+    h("div", { class: "card" }, h("h3", {}, "무엇을 뽑을까요"),
+      h("p", { class: "muted" }, `지적 ${t.n}건 · 반영 ${t.a} · 부분반영 ${t.p} · 미반영 ${t.m}${t.n ? ` · 이행율 ${t.rate}%` : ""}`),
+      h("label", { class: "f" }, "문서 제목", h("input", { type: "text", value: S.title, oninput: e => { S.title = e.target.value; save(); } })),
+      h("div", { class: "grid2", style: "margin-top:8px" },
+        opt("after", "조치결과·조치후 사진 칸 넣기 (끄면 점검 당일 제출용)"),
+        opt("zone", "지적사항 앞에 [구역] 붙이기"),
+        opt("summary", "맨 위 건수·이행율 표 넣기")),
+      h("div", { class: "row", style: "margin-top:12px" },
+        h("button", { class: "btn pri", onclick: () => { try { pv.contentWindow.focus(); pv.contentWindow.print(); } catch { alert("이 브라우저에서는 바로 인쇄가 안 됩니다. '보고서 파일 저장'으로 받아서 여세요."); } } }, "🖨 인쇄·PDF로 저장"),
+        h("button", { class: "btn", onclick: e => busy(e.currentTarget, async () => shareOrSave(new Blob([await buildReport()], { type: "text/html" }), stamp() + ".html")) }, "📄 보고서 파일(HTML)"),
+        h("button", { class: "btn", onclick: e => busy(e.currentTarget, async () => shareOrSave(await makeZip(), stamp() + ".zip")) }, "📦 보고서+엑셀+사진 ZIP"),
+        h("button", { class: "btn", onclick: () => shareOrSave(new Blob([csv()], { type: "text/csv" }), stamp() + ".csv") }, "📊 엑셀(CSV)만")),
+      h("p", { class: "muted" }, "ZIP 안 사진은 '01_지하주차장_조치전.jpg'처럼 번호·구역 이름이 붙어 한글·PPT 자료에 바로 넣기 좋습니다. PC에서는 보고서 파일을 열어 Ctrl+P → 'PDF로 저장'.")),
+    h("div", { class: "card" }, h("h3", {}, "미리보기"), h("p", { class: "muted" }, "천안시 1BL 자료와 같은 구성: 건수 표 → 연번·지적사항·조치결과·비고·반영여부 표 → '후속조치 결과 사진'(조치전·조치후 2장씩)."), pv),
+    h("div", { class: "card" }, h("h3", {}, "기기 옮기기·여럿이 합치기"),
+      h("p", { class: "muted" }, "여러 명이 나눠 찍었다면 각자 '백업 내보내기' → 한 사람이 '백업 가져오기'로 합칩니다(같은 지적은 두 번 들어가지 않음). 사진까지 들어 있어 파일이 큽니다."),
+      h("div", { class: "row" },
+        h("button", { class: "btn", onclick: e => busy(e.currentTarget, async () => shareOrSave(await backupBlob(), stamp() + "_백업.json")) }, "💾 백업 내보내기"),
+        h("button", { class: "btn", onclick: () => { $("#fBak").value = ""; $("#fBak").click(); } }, "📥 백업 가져오기(합치기)"),
+        h("button", { class: "btn dan", onclick: () => { if (!confirm("모든 점검 기록과 사진을 지울까요? 되돌릴 수 없습니다. 먼저 백업을 권합니다.")) return; indexedDB.deleteDatabase("2bl-quality-photos"); localStorage.removeItem(KEY); location.reload(); } }, "전체 초기화"))));
+  refresh();
+}
+
+// ⑤ 1BL·타 시 사례
+function renderRef() {
+  const bl = Q.BL1, cnt = r => bl.filter(x => x[3] === r).length;
+  const src = (u, t) => h("li", {}, h("a", { href: u, target: "_blank", rel: "noopener", style: "color:var(--primary)" }, t));
+  $("#tab-ref").replaceChildren(
+    h("div", { class: "card" }, h("h3", {}, "천안시 1BL 품질점검 지적사항 및 조치 결과 (31건)"),
+      h("p", { class: "muted" }, `표 기준: 반영 ${cnt("반영")} · 부분반영 ${cnt("부분반영")} · 미반영 ${cnt("미반영")}. 원문 맨 위 요약표는 '반영 27 · 부분 1 · 미반영 3 · 이행율 90%'로 적혀 있어 표와 1건 차이가 납니다(16번 맘스테이션). 이행율 90%는 (반영+부분반영)÷31 계산과 맞습니다.`),
+      h("table", {}, h("tr", {}, h("th", {}, "번"), h("th", {}, "지적사항"), h("th", {}, "조치결과"), h("th", {}, "반영")),
+        ...bl.map(([n, w, a, r, c]) => h("tr", {}, h("td", { class: "c" }, n), h("td", {}, w, c ? "" : h("span", { class: "badge", style: "margin-left:4px" }, "세대")), h("td", {}, a), h("td", { class: "c r-" + r }, r))))),
+    h("div", { class: "card" }, h("h3", {}, "1BL에서 배울 점"),
+      h("ul", { class: "t" },
+        h("li", {}, "공용 지적은 대부분 '표시·부착·보수' 같은 작은 일이라 거의 다 반영됐습니다(인증서 부착, 표지판, 선번장, 난간, 소화기)."),
+        h("li", {}, "미반영 4건은 모두 '설계에 없는 것을 새로 해 달라'는 요청이었습니다(물막이판, OPEN 구간 창호, 맘스테이션 창, 세대 샤워부스 물막이). 시공사는 '승인도면대로 했다'로 답했습니다."),
+        h("li", {}, "그래서 생울타리·경계처럼 우리가 걱정하는 부분은 '도면과 다르다(수종·간격·위치)'나 '안전 문제(추락·침수)'를 근거로 적는 게 좋습니다. 근거가 없으면 '입주 후 하자보수로 관리' 정도의 답이 오기 쉽습니다."),
+        h("li", {}, "조치결과에 '차기 현장 반영', '스티커 부착 예정'처럼 약속만 있는 건 사용검사 전에 다시 확인해야 합니다."))),
+    h("div", { class: "card" }, h("h3", {}, "다른 지자체는 무엇을 지적했나"),
+      h("p", {}, h("b", {}, "전라남도 (2025, 37개 단지 1,043건)"), " — 사용검사 전 단계 주요 지적: 옥상·지하주차장 무근콘크리트 균열·구배, 옥상 방수 들뜸·드레인, 트렌치 구배·누수, 지하주차장 차수판, 반사경·기둥 시인성, 배관 관통부 내화충전, 전기실 침수 대비·표지판, 전기차 충전구역 소방시설, 놀이터 안전난간, 조경 마감·지주목·경사면 토사, 조경석 하부 유실로 펜스 불안정, 저층 세대 불빛 피해."),
+      h("p", {}, h("b", {}, "경상남도 (2025 상반기, 14개 단지 1,163건)"), " — 구조체 균열 및 누수, 배관 부위 내화충전 미흡, 장애물 제거 미비, 전기차 화재예방시설 부족, 시설물 운용매뉴얼 미비치."),
+      h("p", {}, h("b", {}, "광주 서구 (2025)"), " — 시공·건축·구조·토목·조경·기계·전기·소방 8개 분야 88건(59건 조치완료, 29건 조치결과 제출 요청). 예: 계단실 창호 실리콘 누수흔적, 공용시설 마감 전반, 도로 블록 침하. 점검범위는 옥상바닥·외벽·계단실·주민공동시설·주차장·설비·조경·부대시설 + 표본세대."),
+      h("p", {}, h("b", {}, "서울시"), " — 150세대 이상 단지, 점검단 15명 이내, 공용부분 + 세대 3곳 이상(최상층 포함). 체크리스트·관련 법령·설계도서·마감자재 목록표로 점검하고 5일 안에 구청에 통보."),
+      h("p", { class: "muted" }, "이 내용들이 ② 공용 점검 항목의 출처 배지(파란색)로 붙어 있습니다. 노란 배지는 1BL에서 실제로 지적된 항목입니다.")),
+    h("div", { class: "card" }, h("h3", {}, "법 근거 — 주택법 제48조의3 (품질점검단)"),
+      h("ul", { class: "t" },
+        h("li", {}, "사전방문 뒤, 사용검사 신청 전에 시·도지사가 품질점검단을 운영할 수 있다(①)."),
+        h("li", {}, "사용검사권자는 점검결과를 사용검사 후 2년 이상 보관하고, ", h("b", {}, "입주예정자가 공개를 요구하면 공개해야 한다"), "(⑤)."),
+        h("li", {}, "사용검사권자는 사업주체 의견을 들은 뒤 하자가 있으면 보수·보강을 명해야 하고, 중대한 하자는 사용검사 전까지 조치하도록 명해야 한다(⑥)."),
+        h("li", {}, "조치명령을 받은 사업주체는 조치하고 결과를 보고해야 한다(⑦)."),
+        h("li", { class: "muted" }, "국가법령정보센터 현행 본문(2026-12-07 조회) 요약."))),
+    h("div", { class: "card" }, h("h3", {}, "출처"),
+      h("ul", { class: "t" },
+        h("li", {}, "천안시 공동주택 품질점검 지적사항 및 조치 결과(호반써밋 센트럴시티 1블럭) — 사용자 제공 PDF"),
+        src("https://www.jeonnam.go.kr/boardDown.do?boardId=J030101&seq=6275&fileLinkTp=F&fileLinkSeq=1", "전라남도 「2025년 공동주택 품질점검 주요 지적사항」"),
+        src("https://www.viva100.com/article/20250701500382", "경남도 공동주택 품질점검단 확대 운영(브릿지경제, 2025.7)"),
+        src("https://news.nate.com/view/20260207n06300", "전남도 공동주택 품질점검단 운영(2026.2)"),
+        src("https://www.gjsc.or.kr/attach/record/GWANGJU_SEOGU/appendix/a09/A0009729.pdf", "광주 서구 주택과 업무자료(2025.11)"),
+        src("https://news.seoul.go.kr/citybuild/archives/512700", "서울시 공동주택 품질점검단"),
+        src("https://koreascience.or.kr/article/CFKO202215161357522.pdf", "공동주택 품질점검 하자 체크리스트 개선방안(한국건축시공학회, 2022)"))));
+}
+
+// 시작
+renderStats();
+showTab(localStorage.getItem(KEY + "-tab") || "prep");
+}
+</script>
+</body>
+</html>
