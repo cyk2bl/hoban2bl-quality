@@ -164,10 +164,11 @@ a.photo.sm{min-height:34px;padding:0 10px;font-size:13px}
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fAlb" accept="image/*" multiple hidden>
 <input type="file" id="fBak" accept=".json,application/json" hidden>
-<script src="data.js"></script>
+<script src="data.js?v=20261208law"></script>
 <script>
 {
 const Q = window.QDB, KEY = "2bl-quality-v1";
+Q.BASIS = Q.BASIS || {}; Q.CASES = Q.CASES || []; Q.ITEMS.forEach(it => { it.b = it.b || []; }); // 옛 data.js가 캐시돼 있어도 멈추지 않게
 const ZN = Object.fromEntries(Q.ZONES.map(([k, n, d]) => [k, { k, n, d }]));
 const ZORD = Q.ZONES.map(z => z[0]);
 const IT = Object.fromEntries(Q.ITEMS.map(it => [it.id, it]));
