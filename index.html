@@ -68,6 +68,7 @@ textarea{min-height:64px;resize:vertical}
 .badge.our{background:var(--tape);color:var(--tink)}
 .badge.law,.badge.case{border:0;cursor:pointer;font-family:inherit;font-size:12.5px;padding:3px 8px}
 .badge.law{background:#173023;color:#9be29b}.badge.case{background:#2a2140;color:#c9b6ff}
+.inapp{background:#3a2c08;color:var(--text);border-bottom:2px solid var(--warn);padding:10px 14px;font-size:14px;line-height:1.5}
 .lawrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px;font-size:13px}
 .lawlist li{margin:4px 0}.lawlist button{background:none;border:0;padding:0;color:#9be29b;font:inherit;font-weight:600;cursor:pointer;text-align:left;text-decoration:underline dotted}
 .how{margin:6px 0 2px;font-size:14px}
@@ -781,9 +782,48 @@ function renderRef() {
         h("li", {}, "충남 통합심의 결과·천안시 회신·11.4 간담회 자료·전기차 협의 공문 — 협의회 보관 자료(요지만 옮김)"))));
 }
 
+// ── 바깥 링크(사진·법령 원문)는 늘 새 창으로. 앱 안 브라우저(카카오톡 등)는 새 창이 안 되니 따로 처리
+const UA = navigator.userAgent, isAndroid = /Android/i.test(UA), isKakao = /KAKAOTALK/i.test(UA);
+const INAPP = isKakao ? "카카오톡" : /NAVER\(inapp/i.test(UA) ? "네이버 앱" : /DaumApps/i.test(UA) ? "다음 앱" : /Line\//i.test(UA) ? "라인" : /Instagram/i.test(UA) ? "인스타그램" : /FBAN|FBAV/i.test(UA) ? "페이스북" : /BAND\//i.test(UA) ? "밴드" : /; wv\)/.test(UA) ? "앱" : "";
+const RET = KEY + "-ret";
+const saveSpot = () => sessionStorage.setItem(RET, JSON.stringify({ tab: localStorage.getItem(KEY + "-tab") || "prep", y: scrollY, t: Date.now() }));
+function outerUrl(url) { // 앱 안 브라우저에서 바깥 브라우저(크롬)로 넘기는 주소
+  if (isKakao) return "kakaotalk://web/openExternal?url=" + encodeURIComponent(url);
+  if (INAPP && isAndroid) { const u = new URL(url); return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=${u.protocol.replace(":", "")};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`; }
+  return null;
+}
+function openOut(url) {
+  saveSpot(); // 혹시 같은 화면에서 열려도 돌아오면 보던 곳으로
+  const ext = outerUrl(url);
+  if (ext) { location.href = ext; return; }
+  const w = window.open(url, "_blank", INAPP ? "" : "popup=yes,width=1000,height=820");
+  if (w) { try { w.opener = null; } catch {} return; }
+  location.href = url; // 새 창이 막힌 경우
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[target="_blank"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault(); e.stopPropagation(); openOut(a.href);
+}, true);
+addEventListener("pagehide", saveSpot);
+function inappBar() {
+  if (!INAPP || sessionStorage.getItem(KEY + "-inappx")) return;
+  const iosHelp = "오른쪽 아래(또는 위) ··· 메뉴 → 'Safari로 열기'를 누르세요.";
+  const bar = h("div", { class: "inapp" },
+    h("div", {}, h("b", {}, `지금 ${INAPP} 안에서 열려 있습니다. `), "이 상태에서는 '새 창'이 같은 화면에 뜹니다. 사진·법령 원문을 본 뒤 ← 뒤로 가기를 누르면 보던 곳으로 돌아옵니다."),
+    h("div", { class: "row", style: "margin-top:6px" },
+      outerUrl(location.href) ? h("button", { class: "btn sm pri", onclick: () => { location.href = outerUrl(location.href); } }, isKakao ? "다른 브라우저로 열기" : "크롬으로 열기") : h("span", { class: "muted" }, iosHelp),
+      h("button", { class: "btn sm", onclick: () => { sessionStorage.setItem(KEY + "-inappx", 1); bar.remove(); } }, "닫기")),
+    h("div", { class: "muted", style: "margin-top:4px" }, "※ 다른 브라우저로 옮기면 기록·사진은 따로 저장됩니다. 이미 기록했다면 ④의 '백업 내보내기 → 가져오기'로 옮기세요."));
+  document.body.prepend(bar);
+}
+
 // 시작
 renderStats();
-showTab(localStorage.getItem(KEY + "-tab") || "prep");
+const ret = JSON.parse(sessionStorage.getItem(RET) || "null");
+showTab(ret ? ret.tab : localStorage.getItem(KEY + "-tab") || "prep");
+if (ret && Date.now() - ret.t < 6 * 3600e3) requestAnimationFrame(() => setTimeout(() => scrollTo(0, ret.y), 60));
+inappBar();
 }
 </script>
 </body>
