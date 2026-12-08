@@ -455,7 +455,7 @@ function itemEl(it, det, k) {
       for (const f of findsOf(it.id)) kids.push(findCard(f, false, () => { if (!findsOf(it.id).length) delete S.checks[it.id]; save(); draw(); updProg(det, k); }));
       kids.push(h("button", { class: "btn sm", style: "margin-top:8px", onclick: () => { newFind(k, it.id); draw(); } }, "＋ 같은 항목, 다른 위치 추가"));
     }
-    el.replaceChildren(...kids);
+    el.replaceChildren(...kids.filter(c => c != null && c !== false));
   };
   draw();
   return el;
@@ -487,7 +487,7 @@ function openCatch(files) {
     list.replaceChildren(
       h("button", { class: item === null ? "on" : "", onclick: () => { item = null; drawList(); } }, "✏️ 목록에 없음 — 직접 쓰기", h("small", {}, `${ZN[z].n}에 빈 지적을 만들고 문장은 나중에 씁니다`)),
       ...its.slice(0, 80).map(it => h("button", { class: item === it.id ? "on" : "", onclick: () => { item = it.id; z = it.z; drawZ(); drawList(); } }, it.i, h("small", {}, `${ZN[it.z].n} · ${it.w}`))),
-      q && !its.length ? h("p", { class: "muted" }, "맞는 항목이 없습니다. 위 '직접 쓰기'를 고르세요.") : null);
+      ...(q && !its.length ? [h("p", { class: "muted" }, "맞는 항목이 없습니다. 위 '직접 쓰기'를 고르세요.")] : []));
   };
   drawZ(); drawList();
   newPart.append(h("div", { class: "lab muted" }, "① 어느 구역인가요?"), zc,
