@@ -66,6 +66,10 @@ textarea{min-height:64px;resize:vertical}
 .badge.b1.mi{background:var(--badw);color:var(--bad)}
 .badge.oth{background:#162538;color:#a8cbff}
 .badge.our{background:var(--tape);color:var(--tink)}
+.badge.law,.badge.case{border:0;cursor:pointer;font-family:inherit;font-size:12.5px;padding:3px 8px}
+.badge.law{background:#173023;color:#9be29b}.badge.case{background:#2a2140;color:#c9b6ff}
+.lawrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px;font-size:13px}
+.lawlist li{margin:4px 0}.lawlist button{background:none;border:0;padding:0;color:#9be29b;font:inherit;font-weight:600;cursor:pointer;text-align:left;text-decoration:underline dotted}
 .how{margin:6px 0 2px;font-size:14px}
 .say{font-size:14px;color:var(--muted)}
 .say b{color:var(--text);font-weight:600}
@@ -210,9 +214,34 @@ function showTerm(t) {
   $("#dlgBtns").replaceChildren(photoLink(t), h("button", { class: "btn", onclick: () => { $("#dlg").close(); showTab("glos"); } }, "용어 전체"), h("button", { class: "btn pri", onclick: () => $("#dlg").close() }, "닫기"));
   if (!$("#dlg").open) $("#dlg").showModal();
 }
+// ── 법 근거·판례
+const lawShort = c => Q.BASIS[c] ? Q.BASIS[c].name.replace(/\(.*$/, "").trim() : c;
+const extLink = (u, t) => h("a", { class: "btn", href: u, target: "_blank", rel: "noopener noreferrer" }, t);
+function showBasis(c) {
+  const B = Q.BASIS[c]; if (!B) return;
+  const its = Q.ITEMS.filter(it => it.b.includes(c));
+  $("#dlgBody").replaceChildren(h("h3", { style: "color:#9be29b" }, "📜 ", B.name), h("p", { style: "font-size:16px;line-height:1.6" }, B.text),
+    its.length ? h("p", { class: "muted" }, `이 근거를 쓰는 점검 항목 ${its.length}개: `, its.map(it => `${it.id} ${it.i}`).join(" · ")) : "",
+    h("p", { class: "muted" }, "요약입니다. 점검단에게 보여 줄 때는 '원문 보기'로 국가법령정보센터 조문을 여세요. 법제처 원문 확인 2026.12.8."));
+  $("#dlgBtns").replaceChildren(extLink(B.u, "📖 원문 보기"), h("button", { class: "btn pri", onclick: () => $("#dlg").close() }, "닫기"));
+  if (!$("#dlg").open) $("#dlg").showModal();
+}
+function showCase(c) {
+  $("#dlgBody").replaceChildren(h("h3", { style: "color:#c9b6ff" }, "⚖️ ", c.t), h("p", {}, h("b", {}, c.k)), h("p", { style: "line-height:1.6" }, c.s),
+    h("p", { class: "note", style: "font-size:15px" }, "💡 이렇게 쓰자: ", c.use));
+  $("#dlgBtns").replaceChildren(extLink(c.u, c.u.includes("law.go.kr") ? "📖 판결 원문" : "📰 기사 보기"), h("button", { class: "btn pri", onclick: () => $("#dlg").close() }, "닫기"));
+  if (!$("#dlg").open) $("#dlg").showModal();
+}
+function lawRow(it) {
+  const cs = Q.CASES.filter(c => c.b.includes(it.id));
+  if (!it.b.length && !cs.length) return null;
+  return h("div", { class: "lawrow" }, h("span", { class: "muted" }, "근거"),
+    ...it.b.map(c => h("button", { type: "button", class: "badge law", onclick: e => { e.stopPropagation(); showBasis(c); } }, "📜 " + lawShort(c))),
+    ...cs.map(c => h("button", { type: "button", class: "badge case", onclick: e => { e.stopPropagation(); showCase(c); } }, "⚖️ " + c.k)));
+}
 
 // ── 상태
-const DEF = { site: "천안일봉 2BL", title: "천안시 공동주택 품질점검 지적사항 및 조치 결과", date: "2026-12-17", who: "", dongs: "201,202,203,204,205,206,207,208,209,210,211,212,213,214", stamp: true, checks: {}, finds: [], rep: { after: true, zone: true, summary: true } };
+const DEF = { site: "천안일봉 2BL", title: "천안시 공동주택 품질점검 지적사항 및 조치 결과", date: "2026-12-17", who: "", dongs: "201,202,203,204,205,206,207,208,209,210,211,212,213,214", stamp: true, checks: {}, finds: [], rep: { after: true, zone: true, summary: true, law: true } };
 const S = Object.assign(structuredClone(DEF), JSON.parse(localStorage.getItem(KEY) || "{}"));
 S.rep = Object.assign({}, DEF.rep, S.rep);
 const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); renderStats(); };
@@ -411,7 +440,7 @@ function renderCheck() {
   const quick = h("div", { class: "card", style: "margin-bottom:6px" },
     h("div", { class: "row", style: "justify-content:space-between" }, h("b", {}, "사진부터 찍고 지적 잡기"),
       h("div", { class: "row" }, h("button", { class: "btn sm pri", onclick: () => catchFind(true) }, "📷 찍기"), h("button", { class: "btn sm", onclick: () => catchFind(false) }, "🖼 보관함에서 찾기"))),
-    h("p", { class: "muted", style: "margin:6px 0 0" }, "점검단을 따라다니며 일단 찍고 → 구역·항목을 고르면 지적이 만들어집니다. 항목 글의 노란 점선 용어를 누르면 뜻과 사진이 나옵니다."));
+    h("p", { class: "muted", style: "margin:6px 0 0" }, "점검단을 따라다니며 일단 찍고 → 구역·항목을 고르면 지적이 만들어집니다. 항목 글의 노란 점선 용어를 누르면 뜻과 사진이, 초록 📜 근거를 누르면 법 조문 요약이 나옵니다."));
   sec.replaceChildren(quick, chips, ...zones);
 }
 function srcBadges(it) {
@@ -450,6 +479,7 @@ function itemEl(it, det, k) {
       h("div", { class: "how" }, "🔍 ", ...termify(it.h)),
       h("div", { class: "say" }, h("b", {}, "지적 예: "), it.w),
       it.n ? h("div", { class: "note" }, "💡 ", ...termify(it.n)) : null,
+      lawRow(it),
       h("div", { class: "st" }, btn("ok", "✅ 이상없음"), btn("bad", "⚠️ 지적"), btn("na", "– 해당없음"))];
     if (st === "bad") {
       for (const f of findsOf(it.id)) kids.push(findCard(f, false, () => { if (!findsOf(it.id).length) delete S.checks[it.id]; save(); draw(); updProg(det, k); }));
@@ -558,19 +588,20 @@ function renderList() {
 async function photoSrcs(ids) { const out = []; for (const id of ids) { const s = await pGet(id); if (s) out.push(s); } return out; }
 function tally() { const n = S.finds.length, c = r => S.finds.filter(f => f.res === r).length; const a = c("반영"), p = c("부분반영"), m = c("미반영"); return { n, a, p, m, rate: n ? Math.round((a + p) / n * 100) : 0 }; }
 const lineText = f => (S.rep.zone ? `[${ZN[f.z].n}] ` : "") + (f.loc ? f.loc + " " : "") + f.text;
+const lawText = f => f.item && IT[f.item] ? IT[f.item].b.map(lawShort).join(", ") : "";
 async function buildReport() {
   const t = tally(), after = S.rep.after;
   const css = `@page{size:A4;margin:14mm 12mm}body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#000;margin:0;font-size:11pt}h1{text-align:center;font-size:17pt;margin:0 0 10px}h2{text-align:center;font-size:16pt;margin:0 0 10px}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:5px 6px;vertical-align:middle}th{background:#eef1f5;font-weight:700}.c{text-align:center}.meta{margin:6px 0 8px;font-size:11pt}
 .sum td,.sum th{text-align:center}.pp{break-before:page;page-break-before:always}.ph td{text-align:center;width:50%}.ph img{width:100%;height:62mm;object-fit:contain;display:block;background:#fff}.ph .cap{height:16mm;font-size:10pt}.blank{height:62mm;color:#999}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cell{border:1px solid #000;break-inside:avoid}.cell .hd{border-bottom:1px solid #000;text-align:center;font-weight:700;padding:3px;background:#eef1f5}.cell img{width:100%;height:70mm;object-fit:contain;display:block}.cell .cap{border-top:1px solid #000;padding:4px;font-size:10pt;min-height:12mm}
-.foot{margin-top:6px;font-size:9pt;color:#444}`;
+.foot{margin-top:6px;font-size:9pt;color:#444}.lw{font-size:9pt;color:#333;margin-top:2px}`;
   let html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(S.title)}</title><style>${css}</style></head><body>`;
   html += `<h1>${esc(S.title)}</h1><div class="meta">현장명 : ${esc(S.site)}　·　점검일 : ${esc(S.date.replaceAll("-", ". "))}.${S.who ? "　·　작성 : " + esc(S.who) : ""}</div>`;
   if (S.rep.summary && !after) html += `<table class="sum" style="margin-bottom:8px"><tr><th>총 지적 건수</th>${Q.ZONES.filter(([k]) => S.finds.some(f => f.z === k)).map(([k, n]) => `<th>${esc(n)}</th>`).join("")}</tr><tr><td>${t.n}</td>${Q.ZONES.filter(([k]) => S.finds.some(f => f.z === k)).map(([k]) => `<td>${S.finds.filter(f => f.z === k).length}</td>`).join("")}</tr></table>`;
   else if (S.rep.summary) html += `<table class="sum" style="margin-bottom:8px"><tr><th rowspan="2">총 지적 건수</th><th colspan="4">조치결과</th></tr><tr><th>반영</th><th>부분반영</th><th>미반영</th><th>이행율</th></tr><tr><td>${t.n}</td><td>${t.a}</td><td>${t.p}</td><td>${t.m}</td><td>${after && t.n ? t.rate + "%" : "-"}</td></tr></table>`;
   html += `<table><tr><th style="width:7%">연번</th><th>지적사항</th>${after ? '<th style="width:30%">조치결과</th>' : ""}<th style="width:10%">비고</th>${after ? '<th style="width:10%">반영여부</th>' : ""}</tr>`;
-  S.finds.forEach((f, i) => { html += `<tr><td class="c">${i + 1}</td><td>${esc(lineText(f))}</td>${after ? `<td>${esc(f.act)}</td>` : ""}<td class="c">${f.before.length || f.after.length ? "사진 " + (i + 1) : ""}</td>${after ? `<td class="c">${esc(f.res)}</td>` : ""}</tr>`; });
+  S.finds.forEach((f, i) => { const lw = S.rep.law ? lawText(f) : ""; html += `<tr><td class="c">${i + 1}</td><td>${esc(lineText(f))}${lw ? `<div class="lw">근거: ${esc(lw)}</div>` : ""}</td>${after ? `<td>${esc(f.act)}</td>` : ""}<td class="c">${f.before.length || f.after.length ? "사진 " + (i + 1) : ""}</td>${after ? `<td class="c">${esc(f.res)}</td>` : ""}</tr>`; });
   html += `</table>${S.rep.summary && after ? '<div class="foot">이행율 = (반영 + 부분반영) ÷ 총 지적 건수 (천안시 1BL 자료와 같은 방식)</div>' : ""}`;
   // 사진
   const withP = []; for (const [i, f] of S.finds.entries()) if (f.before.length || f.after.length) withP.push([i, f]);
@@ -595,8 +626,8 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:5p
 }
 function csv() {
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const rows = [["연번", "구역", "분야", "위치", "지적사항", "조치결과", "반영여부", "조치전 사진", "조치후 사진", "점검항목"]];
-  S.finds.forEach((f, i) => rows.push([i + 1, ZN[f.z].n, f.f, f.loc, f.text, f.act, f.res, f.before.length, f.after.length, f.item ? IT[f.item].i : "직접 추가"]));
+  const rows = [["연번", "구역", "분야", "위치", "지적사항", "조치결과", "반영여부", "조치전 사진", "조치후 사진", "점검항목", "근거"]];
+  S.finds.forEach((f, i) => rows.push([i + 1, ZN[f.z].n, f.f, f.loc, f.text, f.act, f.res, f.before.length, f.after.length, f.item ? IT[f.item].i : "직접 추가", lawText(f)]));
   return "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n");
 }
 // 간단 ZIP(무압축) 만들기
@@ -659,7 +690,8 @@ async function renderOut() {
       h("div", { class: "grid2", style: "margin-top:8px" },
         opt("after", "조치결과·조치후 사진 칸 넣기 (끄면 점검 당일 제출용)"),
         opt("zone", "지적사항 앞에 [구역] 붙이기"),
-        opt("summary", "맨 위 건수·이행율 표 넣기")),
+        opt("summary", "맨 위 건수·이행율 표 넣기"),
+        opt("law", "지적사항 아래 근거 법령 작게 넣기")),
       h("div", { class: "row", style: "margin-top:12px" },
         h("button", { class: "btn pri", onclick: () => { try { pv.contentWindow.focus(); pv.contentWindow.print(); } catch { alert("이 브라우저에서는 바로 인쇄가 안 됩니다. '보고서 파일 저장'으로 받아서 여세요."); } } }, "🖨 인쇄·PDF로 저장"),
         h("button", { class: "btn", onclick: e => busy(e.currentTarget, async () => shareOrSave(new Blob([await buildReport()], { type: "text/html" }), stamp() + ".html")) }, "📄 보고서 파일(HTML)"),
@@ -726,13 +758,14 @@ function renderRef() {
       h("p", {}, h("b", {}, "서울시"), " — 150세대 이상 단지, 점검단 15명 이내, 공용부분 + 세대 3곳 이상(최상층 포함). 체크리스트·관련 법령·설계도서·마감자재 목록표로 점검하고 5일 안에 구청에 통보. ", h("b", {}, "사전방문 때 제기된 하자 이의사항도 점검 대상"), "에 넣습니다(→ A07). 운영 첫해 16개 단지에서 공용부분 균열·누수부터 마감불량까지 73건을 시정 요청."),
       h("p", {}, h("b", {}, "경기도"), " — 건축·조경·소방 등 10개 분야 지적·우수사례를 사진 사례집으로 발간. 지하주차장·전기실 침수를 막는 차수판 설치가 개선사례로 실림(→ P09, M04)."),
       h("p", { class: "muted" }, "이 내용들이 ② 공용 점검 항목의 출처 배지(파란색)로 붙어 있습니다. 노란 배지는 1BL에서 실제로 지적된 항목입니다.")),
-    h("div", { class: "card" }, h("h3", {}, "법 근거 — 주택법 제48조의3 (품질점검단)"),
-      h("ul", { class: "t" },
-        h("li", {}, "사전방문 뒤, 사용검사 신청 전에 시·도지사가 품질점검단을 운영할 수 있다(①)."),
-        h("li", {}, "사용검사권자는 점검결과를 사용검사 후 2년 이상 보관하고, ", h("b", {}, "입주예정자가 공개를 요구하면 공개해야 한다"), "(⑤)."),
-        h("li", {}, "사용검사권자는 사업주체 의견을 들은 뒤 하자가 있으면 보수·보강을 명해야 하고, 중대한 하자는 사용검사 전까지 조치하도록 명해야 한다(⑥)."),
-        h("li", {}, "조치명령을 받은 사업주체는 조치하고 결과를 보고해야 한다(⑦)."),
-        h("li", { class: "muted" }, "국가법령정보센터 현행 본문(2026-12-07 조회) 요약."))),
+    h("div", { class: "card" }, h("h3", {}, "⚖️ 판례·국토부 하자심사 사례 — 지적할 때 이렇게 쓰자"),
+      h("p", { class: "muted" }, "대법원 판례는 국가법령정보센터 원문으로, 하자심사 사례와 행정법원 판결은 언론 보도로 확인했습니다. 누르면 요약과 쓰는 법이 나옵니다."),
+      h("ul", { class: "t lawlist" }, ...Q.CASES.map(c => h("li", {}, h("button", { type: "button", onclick: () => showCase(c) }, c.t), " — ", h("b", {}, c.k), h("div", { class: "muted" }, c.use)))),
+      h("p", {}, h("b", {}, "정리하면: "), "① 사용검사 전인 지금은 '승인도면과 다르다 → 변경승인 받았나?'를 물을 수 있는 마지막 때입니다(사용검사 후에는 준공도면이 기준). ② '도면대로 했다'는 답이 와도 법령 기준(난간 1.2m, 주차장 조도, 생울타리 1~1.5m 등)에 못 미치면 지적이 됩니다. ③ 숫자로 재서(줄자·기울기·조도 앱) 사진에 함께 남기면 하자심사에서도 그대로 증거가 됩니다.")),
+    h("div", { class: "card" }, h("h3", {}, "📜 법 근거 모음"),
+      h("p", { class: "muted" }, "② 공용 점검의 항목마다 초록 📜 근거가 붙어 있습니다. 법제처 국가법령정보센터 원문으로 확인(2026.12.8)했고, 화면에는 쉬운 말 요약을 적었습니다. 하자판정기준 = 국토부 고시 「공동주택 하자의 조사, 보수비용 산정 및 하자판정기준」(하자심사·분쟁조정위원회가 쓰는 기준)."),
+      h("ul", { class: "t lawlist" }, ...Object.entries(Q.BASIS).map(([c, B]) => { const n = Q.ITEMS.filter(it => it.b.includes(c)).length; return h("li", {}, h("button", { type: "button", onclick: () => showBasis(c) }, B.name), n ? h("span", { class: "muted" }, ` · 항목 ${n}개`) : ""); })),
+      h("p", { class: "muted" }, `근거가 붙은 항목 ${Q.ITEMS.filter(it => it.b.length).length}개 / 전체 ${Q.ITEMS.length}개. 나머지는 법정 기준이 따로 없는 '권고·관리' 항목(표지판·명찰·매뉴얼 등)이라 출처 배지만 있습니다.`)),
     h("div", { class: "card" }, h("h3", {}, "출처"),
       h("ul", { class: "t" },
         h("li", {}, "천안시 공동주택 품질점검 지적사항 및 조치 결과(호반써밋 센트럴시티 1블럭) — 사용자 제공 PDF"),
